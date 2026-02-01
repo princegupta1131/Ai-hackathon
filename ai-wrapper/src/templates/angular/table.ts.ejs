@@ -1,0 +1,28 @@
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+
+@Component({
+selector: 'app-<%= componentName %>',
+templateUrl: './<%= componentName %>.component.html',
+styleUrls: ['./<%= componentName %>.component.scss']
+})
+export class <%= className %>Component implements OnInit {
+@Input() rows: any[] = [];
+@Input() isLoading: boolean = false;
+
+@Output() action = new EventEmitter<{type: string, data?: any}>();
+
+    constructor() { }
+
+    ngOnInit(): void {
+    <%_ if (schema.rows && schema.rows.length > 0) { _%>
+    // Initialize with sample data from schema
+    if (this.rows.length === 0) {
+    this.rows = <%- JSON.stringify(schema.rows) %>;
+    }
+    <%_ } _%>
+    }
+
+    onAction(type: string, data?: any): void {
+    this.action.emit({ type, data });
+    }
+    }

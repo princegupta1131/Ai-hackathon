@@ -1,0 +1,44 @@
+<div class="span-table-container">
+    <div class="span-table-header">
+        <h2 class="span-table-title"><%= schema.name.replace(/([A-Z])/g, ' $1').trim() %></h2>
+        <div class="span-table-actions">
+            <%_ (schema.actions || []).forEach(function(action) { _%>
+            <button class="span-btn span-btn-secondary" (click)="onAction('<%= typeof action === 'string' ? action : action.name %>')">
+                <%= typeof action === 'string' ? action : action.label %>
+            </button>
+            <%_ }); _%>
+        </div>
+    </div>
+
+    <div class="span-table-wrapper">
+        <table class="span-table">
+            <thead>
+                <tr>
+                    <%_ schema.fields.forEach(function(field) { _%>
+                    <th class="span-th"><%= field.label || field.name %></th>
+                    <%_ }); _%>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let row of rows" class="span-tr">
+                    <%_ schema.fields.forEach(function(field) { _%>
+                    <td class="span-td">
+                        <%_ if (field.type === 'image') { _%>
+                        <img [src]="row.<%= field.name %>" class="span-table-img" alt="<%= field.label %>">
+                        <%_ } else if (field.type === 'badge' || field.type === 'tag') { _%>
+                        <span class="span-badge">{{ row.<%= field.name %> }}</span>
+                        <%_ } else { _%>
+                        {{ row.<%= field.name %> }}
+                        <%_ } _%>
+                    </td>
+                    <%_ }); _%>
+                </tr>
+                <tr *ngIf="rows.length === 0">
+                    <td [attr.colspan]="<%= schema.fields.length %>" class="span-td-empty">
+                        No data available
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

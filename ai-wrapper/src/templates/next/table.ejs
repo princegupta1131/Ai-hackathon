@@ -1,0 +1,80 @@
+'use client';
+
+import React from 'react';
+
+interface <%= componentName %>Props {
+rows?: any[];
+className?: string;
+onAction?: (action: string, data?: any) => void;
+isLoading?: boolean;
+}
+
+export default function <%= componentName %>({
+rows = [],
+className = '',
+onAction,
+isLoading = false
+}: <%= componentName %>Props) {
+
+// Use sample data if rows is empty
+const displayRows = rows.length > 0 ? rows : <%- JSON.stringify(schema.rows || []) %>;
+
+return (
+<div className={`span-table-container ${className}`}>
+    <div className="span-table-header">
+        <h2 className="span-table-title"><%= schema.name.replace(/([A-Z])/g, ' $1').trim() %></h2>
+        <div className="span-table-actions">
+            <%_ (schema.actions || []).forEach(function(action) { _%>
+            <button onClick={()=> onAction?.('<%= typeof action === 'string' ? action : action.name %>')}
+                className="span-btn span-btn-secondary"
+                >
+                <%= typeof action === 'string' ? action : action.label %>
+            </button>
+            <%_ }); _%>
+        </div>
+    </div>
+
+    <div className="span-table-wrapper">
+        <table className="span-table">
+            <thead>
+                <tr>
+                    <%_ schema.fields.forEach(function(field) { _%>
+                    <th className="span-th"><%= field.label || field.name %></th>
+                    <%_ }); _%>
+                </tr>
+            </thead>
+            <tbody>
+                {displayRows.length > 0 ? (
+                displayRows.map((row, idx) => (
+                <tr key={idx} className="span-tr">
+                    <%_ schema.fields.forEach(function(field) { _%>
+                    <td className="span-td">
+                        <%_ if (field.type === 'image' || field.type === 'file') { _%>
+                        {row.<%= field.name %> ? (
+                        <img src={row.<%= field.name %>} className="span-table-img"
+                            alt="<%= field.label || field.name %>" />
+                        ) : (
+                        <span className="text-gray-500">No Image</span>
+                        )}
+                        <%_ } else if (field.type === 'badge' || field.type === 'tag') { _%>
+                        <span className="span-badge">{row.<%= field.name %>}</span>
+                        <%_ } else { _%>
+                        {String(row.<%= field.name %> ?? '')}
+                        <%_ } _%>
+                    </td>
+                    <%_ }); _%>
+                </tr>
+                ))
+                ) : (
+                <tr>
+                    <td colSpan={<%= schema.fields.length %>} className="span-td-empty">
+                        {isLoading ? 'Loading...' : 'No data available'}
+                    </td>
+                </tr>
+                )}
+            </tbody>
+        </table>
+    </div>
+</div>
+);
+}
